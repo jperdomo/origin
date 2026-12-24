@@ -1,67 +1,97 @@
 #!/bin/bash
 set -e
 
+# Installs keep going past a failure; anything that failed is listed at the end
+FAILED=()
+
+formula() {
+    brew install "$1" || FAILED+=("$1")
+}
+
+# cask <token> [app path]: skipped if the app is already there
+cask() {
+    if [ -n "${2:-}" ] && [ -d "$2" ]; then
+        echo "$1: $2 already installed, skipping"
+        return 0
+    fi
+    brew install --cask "$1" || FAILED+=("$1")
+}
+
+app_store() {
+    mas install "$1" || FAILED+=("$2")
+}
+
+# A new Homebrew install is not on PATH until the shell profile is set up
+if ! command -v brew >/dev/null 2>&1; then
+    for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+        if [ -x "$b" ]; then
+            eval "$("$b" shellenv)"
+            break
+        fi
+    done
+fi
+if ! command -v brew >/dev/null 2>&1; then
+    echo "Homebrew not found. Run mac/homebrew-setup.sh first." >&2
+    exit 1
+fi
+
 # Homebrew Update & Upgrade
-brew update && brew upgrade
+brew update || FAILED+=("brew update")
+brew upgrade || FAILED+=("brew upgrade")
 
 # Homebrew CLI
-brew install \
-git \
-gh \
-watch \
-stress \
-htop \
-bmon \
-btop \
-fastfetch \
-curl \
-iperf \
-nvtop \
-zed
+for f in \
+    git \
+    gh \
+    watch \
+    stress \
+    htop \
+    bmon \
+    btop \
+    fastfetch \
+    curl \
+    iperf3 \
+    nvtop \
+    mas
+do
+    formula "$f"
+done
 
 echo "
 | Homebrew CLI Complete |
 "
 
 # Homebrew Casks
-brew install --cask \
-elgato-stream-deck \
-remote-desktop-manager \
-cyberduck
-
+cask remote-desktop-manager
+cask cyberduck
+cask brave-browser
+cask rancher "/Applications/Rancher Desktop.app"
+cask hermes-desktop "/Applications/Hermes Agent.app"
+# Standalone Tailscale; it cannot sit alongside the App Store version
+cask tailscale-app "/Applications/Tailscale.app"
 
 echo "
 | Homebrew Casks Complete |
 "
 
-# Brave Browser
-brew install --cask brave-browser
-
-echo "
-| Brave Browser Complete |
-"
 # MAS - https://github.com/mas-cli/mas
-brew install mas
-# RunCat
-mas install 1429033973
-#brew install --cask runcat-plugins-manager
-# Tailscale
-mas install 1475387142
-# Magnet
-mas install 441258766
-# NordVPN
-mas install 905953485
-# Blackmagic Disk Speed Test
-mas install 425264550
-# Pixelmator Pro
-mas install 1289583905
-# Graphic
-mas install 404705039
-# DaisyDisk
-mas install 411643860
-# Watt - Displays Wattage
-mas install 1642732100
+# RunCat Neo (needs macOS 26 or later)
+app_store 6757801838 "RunCat Neo"
+app_store 441258766 "Magnet"
+app_store 905953485 "NordVPN"
+app_store 425264550 "Blackmagic Disk Speed Test"
+app_store 1289583905 "Pixelmator Pro"
+app_store 404705039 "Graphic"
+app_store 411643860 "DaisyDisk"
+# Displays wattage
+app_store 1642732100 "Watt"
 
 echo "
 | App Store Basics Complete |
 "
+
+if [ "${#FAILED[@]}" -gt 0 ]; then
+    echo "Failed:" >&2
+    printf '  %s\n' "${FAILED[@]}" >&2
+    exit 1
+fi

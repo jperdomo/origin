@@ -18,7 +18,7 @@ cat > "$PLIST_PATH" << 'EOF'
     <array>
         <string>/bin/bash</string>
         <string>-c</string>
-        <string>/opt/homebrew/bin/brew update && /opt/homebrew/bin/brew upgrade</string>
+        <string>/opt/homebrew/bin/brew update &amp;&amp; /opt/homebrew/bin/brew upgrade</string>
     </array>
     <key>StartCalendarInterval</key>
     <dict>
@@ -36,7 +36,7 @@ cat > "$PLIST_PATH" << 'EOF'
 EOF
 
 # Unload if already loaded, then load
-launchctl unload "$PLIST_PATH" 2>/dev/null
+launchctl unload "$PLIST_PATH" 2>/dev/null || true
 launchctl load "$PLIST_PATH"
 
 echo "Homebrew auto-update scheduled for 3am daily."

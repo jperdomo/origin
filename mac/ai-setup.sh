@@ -5,4 +5,4 @@ set -e
 brew install orbstack
 
 # Ollama
-brew install --cask ollama
+brew install --cask ollama-app

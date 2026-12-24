@@ -42,8 +42,8 @@ echo "
 "
 # MAS - https://github.com/mas-cli/mas
 brew install mas
-# RunCat
-mas install 1429033973
+# RunCat Neo (replaces RunCat, removed from the App Store)
+mas install 6757801838
 #brew install --cask runcat-plugins-manager
 # Tailscale
 mas install 1475387142

@@ -16,4 +16,10 @@ defaults write com.apple.finder "FXDefaultSearchScope" -string "SCcf" && killall
 defaults write com.apple.Terminal "Default Window Settings" -string "Pro"
 defaults write com.apple.Terminal "Startup Window Settings" -string "Pro"
 echo "New Terminal windows use the Pro profile after Terminal is restarted."
-defaults write com.apple.universalaccess "showWindowTitlebarIcons" -bool "true" && killall Finder
+# macOS only allows this write if the terminal app has Full Disk Access
+if defaults write com.apple.universalaccess "showWindowTitlebarIcons" -bool "true" 2>/dev/null; then
+    killall Finder
+else
+    echo "Skipped window title icons: macOS blocked the change."
+    echo "Turn it on in System Settings > Accessibility > Display > Show window title icons."
+fi

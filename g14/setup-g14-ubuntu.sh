@@ -117,8 +117,10 @@ else
     if ask "Install Rust via rustup (per-user, ~/.cargo)?"; then
         RUSTUP_INIT=$(mktemp)
         trap 'rm -f "$RUSTUP_INIT"' EXIT
-        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs -o "$RUSTUP_INIT"
-        echo "6c30b75a75b28a96fd913a037c8581b580080b6ee9b8169a3c0feb1af7fe8caf  $RUSTUP_INIT" | sha256sum -c - >/dev/null
+        # Pinned release: update RUSTUP_VERSION and the checksum together
+        RUSTUP_VERSION=1.29.4
+        curl --proto '=https' --tlsv1.2 -sSf "https://raw.githubusercontent.com/rust-lang/rustup/$RUSTUP_VERSION/rustup-init.sh" -o "$RUSTUP_INIT"
+        echo "ebecdaf415e016c8f33721c5f8fddcd6bfb50e35a571113ff581baa9de4283a1  $RUSTUP_INIT" | sha256sum -c - >/dev/null
         sh "$RUSTUP_INIT" -y --default-toolchain stable
         # shellcheck disable=SC1091
         source "$HOME/.cargo/env"

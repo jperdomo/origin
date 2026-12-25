@@ -70,6 +70,8 @@ cask hermes-desktop "/Applications/Hermes Agent.app"
 # Standalone Tailscale; it cannot sit alongside the App Store version
 cask tailscale-app "/Applications/Tailscale.app"
 cask signal "/Applications/Signal.app"
+# Offline speech to text
+cask handy "/Applications/Handy.app"
 
 echo "
 | Homebrew Casks Complete |

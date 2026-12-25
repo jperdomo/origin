@@ -23,5 +23,5 @@ stress \
 neofetch \
 iputils-ping \
 net-tools \
-iperf \
+iperf3 \
 nfs-common

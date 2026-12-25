@@ -19,7 +19,7 @@ htop \
 bmon \
 btop \
 stress \
-iperf \
+iperf3 \
 iputils-ping \
 net-tools \
 fastfetch \

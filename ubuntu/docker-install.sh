@@ -9,7 +9,7 @@ DOCKER_KEY=$(mktemp)
 trap 'rm -f "$DOCKER_KEY"' EXIT
 curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o "$DOCKER_KEY"
 echo "1500c1f56fa9e26b9b8f42452a553675796ade0807cdce11975eb98170b3a570  $DOCKER_KEY" | sha256sum -c - >/dev/null
-sudo gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg "$DOCKER_KEY"
+sudo gpg --yes --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg "$DOCKER_KEY"
 
 CODENAME=$(lsb_release -cs)
 if ! curl -fsSL "https://download.docker.com/linux/ubuntu/dists/${CODENAME}/Release" &>/dev/null; then
@@ -25,6 +25,6 @@ apt-cache policy docker-ce
 
 sudo apt install -y docker-ce docker-compose-plugin
 
-sudo systemctl status docker
+sudo systemctl status docker --no-pager || true
 
 sudo usermod -aG docker "${USER}"

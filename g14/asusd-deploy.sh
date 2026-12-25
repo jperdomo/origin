@@ -21,8 +21,11 @@ CASKROOM="$BREW_PREFIX/Caskroom/asusctl-linux"
 # Newest installed version dir
 STAGED="$(ls -1d "$CASKROOM"/*/ 2>/dev/null | sort -V | tail -1)"
 STAGED="${STAGED%/}"
-REL="$(ls -1d "$STAGED"/asusctl-*-ubuntu-*/ 2>/dev/null | tail -1)"
-REL="${REL%/}"
+# Current casks unpack to "asusctl"; older ones kept the release directory name
+REL=""
+for dir in "$STAGED"/asusctl-*-ubuntu-* "$STAGED/asusctl"; do
+  [[ -f "$dir/usr/bin/asusd" ]] && REL="$dir"
+done
 [[ -n "$REL" && -f "$REL/usr/bin/asusd" ]] || { echo "asusd payload not found under $STAGED"; exit 1; }
 
 ROOT=/opt/ublue-asusctl

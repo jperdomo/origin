@@ -20,7 +20,12 @@ esac
 
 # Install Docker
 sudo dnf install -y dnf-plugins-core
-sudo dnf config-manager addrepo --from-repofile="$DOCKER_REPO"
+# Fedora 41+ uses dnf5, RHEL and its rebuilds use dnf4. The syntax differs.
+if dnf --version 2>/dev/null | grep "^dnf5 version" >/dev/null; then
+    sudo dnf config-manager addrepo --overwrite --from-repofile="$DOCKER_REPO"
+else
+    sudo dnf config-manager --add-repo "$DOCKER_REPO"
+fi
 sudo dnf install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
 sudo systemctl start docker
 sudo systemctl enable docker

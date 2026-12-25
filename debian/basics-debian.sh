@@ -10,6 +10,12 @@ fi
 # Update + Install
 apt update -y
 
+# Debian 12 only has neofetch, Debian 13 only has fastfetch
+FETCH=neofetch
+if apt-cache show fastfetch >/dev/null 2>&1; then
+    FETCH=fastfetch
+fi
+
 apt install -y \
 sudo \
 git \
@@ -20,7 +26,7 @@ htop \
 bmon \
 btop \
 stress \
-neofetch \
+"$FETCH" \
 iputils-ping \
 net-tools \
 iperf3 \

@@ -3,4 +3,4 @@ set -e
 apk add --no-cache \
 htop \
 bmon \
-neofetch
+fastfetch

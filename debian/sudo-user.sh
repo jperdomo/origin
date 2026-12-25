@@ -19,7 +19,6 @@ fi
 
 adduser "$user"
 usermod -aG sudo "$user"
-newgrp sudo
 
 echo "$user added the following:"
 groups "$user"

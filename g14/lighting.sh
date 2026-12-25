@@ -46,7 +46,12 @@ $USE_DEFAULTS && [[ -z "$KB_COLOR" ]] && KB_COLOR="$DEFAULT_KB_COLOR"
 
 # --- slash: solid + dimmed -------------------------------------------------
 echo ":: Slash -> Static (solid), brightness $SLASH_BRIGHTNESS"
-asusctl slash --enable --mode Static -l "$SLASH_BRIGHTNESS"
+# asusctl 6.3.9 moved these options under "slash set"
+if asusctl slash set --help >/dev/null 2>&1; then
+  asusctl slash set --enable --mode Static -l "$SLASH_BRIGHTNESS"
+else
+  asusctl slash --enable --mode Static -l "$SLASH_BRIGHTNESS"
+fi
 
 $SLASH_ONLY && { echo ":: Done (slash only)."; exit 0; }
 

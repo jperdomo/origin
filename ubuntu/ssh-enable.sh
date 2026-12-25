@@ -16,7 +16,7 @@ systemctl enable ssh
 
 systemctl start ssh
 
-systemctl status ssh
+systemctl status ssh --no-pager
 
 ufw allow ssh
 

@@ -2,11 +2,8 @@
 set -e
 
 # Docker Group + User
-sudo groupadd docker
+sudo groupadd -f docker
 sudo usermod -aG docker "$USER"
 
-# Login to group
-newgrp docker
-
-# Test
-docker run hello-world
+# Test with the new group active (log out and back in to use it everywhere)
+sg docker -c "docker run hello-world"

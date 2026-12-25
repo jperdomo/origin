@@ -89,6 +89,22 @@ ask_yn() {
     esac
 }
 
+# Commit of this repo that the new VM checks out: the newest one this checkout
+# shares with origin/main, so it has always been pushed. Falls back to main when
+# this is not a clone of the repo.
+repo_ref() {
+    local dir ref
+    dir=$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")
+    if [[ $(git -C "$dir" remote get-url origin 2>/dev/null) =~ github\.com[:/]jperdomo/origin(\.git)?/?$ ]] \
+        && ref=$(git -C "$dir" merge-base HEAD refs/remotes/origin/main 2>/dev/null) \
+        && [[ $ref =~ ^[0-9a-f]{40}$ ]]; then
+        echo "$ref"
+    else
+        echo main
+    fi
+}
+REPO_REF=$(repo_ref)
+
 if (( INTERACTIVE )); then
     while :; do
         ask VARIANT  "$VARIANT"  "Variant (server/desktop/windows)"
@@ -131,8 +147,8 @@ fi
 [[ $USERNAME =~ ^[a-z_][a-z0-9_-]{0,31}\$?$ ]] || { echo "USERNAME must be a valid POSIX user name (got: $USERNAME)" >&2; exit 2; }
 
 case $VARIANT in
-    server)  ISO_NAME=ubuntu-26.04-live-server-amd64.iso;;
-    desktop) ISO_NAME=ubuntu-26.04-desktop-amd64.iso;;
+    server)  ISO_NAME=ubuntu-26.04.1-live-server-amd64.iso;;
+    desktop) ISO_NAME=ubuntu-26.04.1-desktop-amd64.iso;;
     windows) ISO_NAME=win11x64.iso;;
 esac
 ISO=$IMG_DIR/$ISO_NAME
@@ -194,9 +210,9 @@ else
         FIDO_DIR=$(mktemp -d)
         echo "Fetching Fido and resolving Win11 Pro English (US) x64 download URL..."
         curl -fsSL -o "$FIDO_DIR/Fido.ps1" \
-            https://raw.githubusercontent.com/pbatard/Fido/v1.70/Fido.ps1
-        # Pin Fido v1.70 (release tag, not floating master)
-        echo "24c86067fa399d2fd75ef0693a2ec79ca8db162827f808caac03541cbf640c13  $FIDO_DIR/Fido.ps1" | sha256sum -c - >/dev/null
+            https://raw.githubusercontent.com/pbatard/Fido/v1.72/Fido.ps1
+        # Pin Fido v1.72 (release tag, not floating master)
+        echo "89a26b4a8be2721e610ba3f563ec44024e6cf7975938ee5b61d624d2bfbf4643  $FIDO_DIR/Fido.ps1" | sha256sum -c - >/dev/null
         # Fido is Windows-targeted; spoof Get-Platform-Version to bypass the
         # "non Windows platforms are too much of a liability" gate (line ~73).
         # -PlatformArch x64 separately bypasses Get-CimInstance (Windows-only WMI).
@@ -349,7 +365,7 @@ EOF
 EOF
     fi
     cat <<EOF
-    - "curtin in-target --target=/target -- runuser -u $USERNAME -- git clone https://github.com/jperdomo/origin.git /home/$USERNAME/origin && git -C /home/$USERNAME/origin checkout a093b57c98c200642f469b17f44aa41f3991a4c4"
+    - "curtin in-target --target=/target -- runuser -u $USERNAME -- git clone https://github.com/jperdomo/origin.git /home/$USERNAME/origin && curtin in-target --target=/target -- runuser -u $USERNAME -- git -C /home/$USERNAME/origin checkout $REPO_REF"
 EOF
     } > "$WORK/user-data"
     cloud-localds "$SEED" "$WORK/user-data" "$WORK/meta-data"
@@ -493,7 +509,7 @@ else
         <SynchronousCommand wcm:action="add">
           <Order>3</Order>
           <Description>Clone origin repo</Description>
-          <CommandLine>cmd.exe /c "&quot;C:\Program Files\Git\bin\git.exe&quot; clone https://github.com/jperdomo/origin.git %USERPROFILE%\origin &amp;&amp; &quot;C:\Program Files\Git\bin\git.exe&quot; -C %USERPROFILE%\origin checkout a093b57c98c200642f469b17f44aa41f3991a4c4"</CommandLine>
+          <CommandLine>cmd.exe /c "&quot;C:\Program Files\Git\bin\git.exe&quot; clone https://github.com/jperdomo/origin.git %USERPROFILE%\origin &amp;&amp; &quot;C:\Program Files\Git\bin\git.exe&quot; -C %USERPROFILE%\origin checkout $REPO_REF"</CommandLine>
         </SynchronousCommand>
         <SynchronousCommand wcm:action="add">
           <Order>4</Order>

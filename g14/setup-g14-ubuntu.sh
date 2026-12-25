@@ -9,7 +9,7 @@
 # Target: Ubuntu 26.04 LTS on the 2025 Zephyrus G14.
 #
 # Reference: ~/origin/g14/setup-g14.sh (Fedora version)
-# Upstream:  https://gitlab.com/asus-linux/asusctl
+# Upstream:  https://github.com/OpenGamingCollective/asusctl
 #            https://gitlab.com/asus-linux/supergfxctl
 # Notes:     asus-linux.org has no official Ubuntu repo, so we build from source.
 
@@ -37,6 +37,13 @@ ask() {
             *) echo "Please answer y or n." ;;
         esac
     done
+}
+
+# asusctl exits 0 even when the daemon rejects a command, so check its output too
+asusctl_try() {
+    local out
+    out=$(asusctl "$@" 2>&1) || return 1
+    ! grep -qE 'Error:|Version mismatch|Could not' <<<"$out"
 }
 
 section() {
@@ -145,13 +152,16 @@ section "3. asusctl + rog-control-center"
 info "Provides: keyboard backlight, fan curves, power profile, slash LED."
 
 if ask "Build & install asusctl from source?"; then
+    ASUSCTL_REPO=https://github.com/OpenGamingCollective/asusctl.git
     cd "$BUILD_DIR"
     if [ -d asusctl/.git ]; then
         info "Updating existing asusctl checkout..."
+        # Older checkouts still point at the previous home on GitLab
+        git -C asusctl remote set-url origin "$ASUSCTL_REPO"
         git -C asusctl fetch --tags
         git -C asusctl pull --ff-only
     else
-        git clone https://gitlab.com/asus-linux/asusctl.git
+        git clone "$ASUSCTL_REPO"
     fi
 
     cd asusctl
@@ -184,7 +194,7 @@ if [ -f /usr/lib/systemd/system/asusd.service ]; then
         warn "asusd failed to start. Diagnose with:"
         warn "  sudo journalctl -u asusd.service -n 60 --no-pager"
     fi
-    info "Try: asusctl --show-supported"
+    info "Try: asusctl info --show-supported"
 fi
 
 # ─────────────────────────────────────────────────────────
@@ -280,19 +290,19 @@ info "asusctl persists these in /etc/asusd; they survive reboots."
 if ! command -v asusctl &>/dev/null || ! systemctl is-active asusd &>/dev/null; then
     warn "asusctl/asusd not available — skipping LED defaults."
     info "After asusd is up, run manually:"
-    info "  asusctl led-mode static -c 0000FF"
-    info "  asusctl -k low"
-    info "  asusctl slash --enable true && asusctl slash --mode Static && asusctl slash --brightness 77"
+    info "  asusctl aura effect static -c 0000FF"
+    info "  asusctl leds set low"
+    info "  asusctl slash set --enable --mode Static --brightness 77"
 elif ask "Apply default LED settings now (blue+low keyboard, solid+dim slash)?"; then
 
     # ── Keyboard: blue static, low brightness ────────────
     info "Keyboard: static blue, low brightness..."
-    if asusctl led-mode static -c 0000FF 2>/dev/null; then
+    if asusctl_try aura effect static -c 0000FF; then
         ok "Keyboard LED mode set to static blue."
     else
         warn "Could not set keyboard LED mode (firmware may not expose 'static')."
     fi
-    if asusctl -k low 2>/dev/null; then
+    if asusctl_try leds set low; then
         ok "Keyboard brightness set to low."
     else
         warn "Could not set keyboard brightness."
@@ -300,24 +310,24 @@ elif ask "Apply default LED settings now (blue+low keyboard, solid+dim slash)?";
 
     # ── Slash: solid pattern, dim brightness ─────────────
     info "Slash: enabled, solid mode, dim brightness..."
-    if asusctl slash --enable true 2>/dev/null; then
+    if asusctl_try slash set --enable; then
         ok "Slash LED enabled."
     else
-        warn "asusctl slash --enable failed (some 2025 firmwares lack support)."
+        warn "asusctl slash set --enable failed (some 2025 firmwares lack support)."
     fi
 
-    if asusctl slash --mode Static 2>/dev/null; then
+    if asusctl_try slash set --mode Static; then
         ok "Slash mode set to Static (no animation)."
     else
         warn "Could not set Static mode. Available modes:"
-        asusctl slash --list 2>/dev/null | sed 's/^/    /' || true
+        asusctl slash list 2>/dev/null | sed 's/^/    /' || true
     fi
 
     # Brightness is 0–255 in asusctl; 77 ≈ 30%.
-    if asusctl slash --brightness 77 2>/dev/null; then
+    if asusctl_try slash set --brightness 77; then
         ok "Slash brightness set to 77/255 (~30%)."
     else
-        warn "asusctl slash --brightness failed; trying sysfs fallback."
+        warn "asusctl slash set --brightness failed; trying sysfs fallback."
         if [ -f /sys/class/leds/asus::lightbar/brightness ]; then
             MAX=$(cat /sys/class/leds/asus::lightbar/max_brightness 2>/dev/null || echo 1)
             DIM=$(( MAX / 8 ))
@@ -348,7 +358,12 @@ fi
 section "7. Verification"
 
 echo -n "Kernel:           "; uname -r
-echo -n "asusctl:          "; command -v asusctl >/dev/null && asusctl --version 2>/dev/null || echo "not installed"
+echo -n "asusctl:          "
+if command -v asusctl >/dev/null; then
+    asusctl info 2>/dev/null | grep "Software version" || echo "installed"
+else
+    echo "not installed"
+fi
 echo -n "supergfxctl:      "; command -v supergfxctl >/dev/null && supergfxctl --version 2>/dev/null || echo "not installed"
 echo -n "rog-control-center:"; command -v rog-control-center >/dev/null && echo " installed" || echo " not installed"
 echo -n "asusd service:    "; systemctl is-active asusd 2>/dev/null || echo "inactive"
@@ -362,16 +377,16 @@ fi
 
 section "Done"
 echo "Useful commands:"
-echo "  asusctl --show-supported       # what hardware controls are exposed"
-echo "  asusctl profile -P Quiet       # set platform profile"
-echo "  asusctl -k low|med|high|off    # keyboard backlight level"
-echo "  asusctl led-mode static -c 0000FF      # keyboard color (blue default)"
-echo "  asusctl slash --brightness 77          # slash dim (0-255, ~30%)"
-echo "  asusctl slash --mode Static            # slash solid, no animation"
+echo "  asusctl info --show-supported  # what hardware controls are exposed"
+echo "  asusctl profile set Quiet      # set platform profile"
+echo "  asusctl leds set low|med|high|off      # keyboard backlight level"
+echo "  asusctl aura effect static -c 0000FF   # keyboard color (blue default)"
+echo "  asusctl slash set --brightness 77      # slash dim (0-255, ~30%)"
+echo "  asusctl slash set --mode Static        # slash solid, no animation"
 echo "  supergfxctl -m Integrated      # switch GPU mode (logout required)"
 echo ""
 echo "If asusctl reports the device is not supported, you likely need a newer"
-echo "asusctl than what's in upstream main — check the open MRs on GitLab."
+echo "asusctl than what's in upstream main. Check the open PRs on GitHub."
 echo ""
 
 if ask "Reboot now?"; then

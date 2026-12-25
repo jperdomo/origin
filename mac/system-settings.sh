@@ -13,9 +13,17 @@ echo "Log out and back in for two finger right click to take effect."
 defaults write com.apple.dock "autohide" -bool "true" && killall Dock
 defaults write com.apple.finder "ShowPathbar" -bool "true" && killall Finder
 defaults write com.apple.finder "FXDefaultSearchScope" -string "SCcf" && killall Finder
-defaults write com.apple.Terminal "Default Window Settings" -string "Pro"
-defaults write com.apple.Terminal "Startup Window Settings" -string "Pro"
-echo "New Terminal windows use the Pro profile after Terminal is restarted."
+# Ask Terminal itself: while open, it can overwrite a defaults write when it quits
+if osascript \
+    -e 'tell application "Terminal"' \
+    -e 'set default settings to settings set "Pro"' \
+    -e 'set startup settings to settings set "Pro"' \
+    -e 'set current settings of tabs of windows to settings set "Pro"' \
+    -e 'end tell' >/dev/null; then
+    echo "Terminal now uses the Pro profile."
+else
+    echo "Could not set the Pro profile. In Terminal > Settings > Profiles, select Pro and click Default."
+fi
 # macOS only allows this write if the terminal app has Full Disk Access
 if defaults write com.apple.universalaccess "showWindowTitlebarIcons" -bool "true" 2>/dev/null; then
     killall Finder

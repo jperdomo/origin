@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Added
+- mac/basics-mac.sh: install Signal, Handy and the Hermes desktop app, and set Brave as the default browser
+- mac/system-settings.sh: two finger right click on the trackpad, and the Pro profile as the Terminal default
 - `bazzite/scripts/no-sleep.sh` (via the `nosleep` option): never suspend or hibernate, so SSH/Cockpit stay reachable. Masks all five sleep targets, which sits under the actual culprit on Bazzite — Steam Game Mode's own idle timer calls suspend over DBus through logind, and `logind`'s `IdleAction` / KDE PowerDevil are both innocent. `--revert` / `--status`; warns on laptops (use `lidserver` instead) and when VMs are running
 - `bazzite/configure-bazzite.sh`: grouped two-phase TUI configurator for a fresh Bazzite install (pick sections, then toggle items per section); idempotent, re-runnable, with a `NO_TUI` numbered fallback. Options: brave, ptyxis, perf, dboost, asus, lighting, m4key, virt, cockpit, ollama, theme, kde-dark, nmtui
 - G14 asusctl setup: `g14/asusd-deploy.sh` (deploy the asusd root daemon on atomic Bazzite, since the brew cask postflight can't sudo), `g14/lighting.sh` + `g14/lighting-service.sh` (slash solid/dimmed + keyboard colour, re-applied at login), `g14/m4-bind.sh` (bind the M4 key / XF86Launch1 to ROG Control Center)
@@ -42,6 +44,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Fixed
 - Stale installer checksums: `mac/homebrew-setup.sh`, `tailscale/install-tailscale.sh`, `ubuntu/tailscale-install.sh` and the rustup step in `g14/setup-g14-ubuntu.sh` now pin a fixed version with its matching checksum
 - mac/basics-mac.sh: keep going past a failed install and list the failures at the end; mac/auto-brew.sh: write a valid plist and do not stop when no job is loaded yet
+- mac/system-settings.sh: no longer stops when macOS blocks the window title icons setting; restart the Dock and Finder once, at the end
 - rhel/avahi-install.sh: no longer renames the machine to `gamma-openbao`
 - rhel/dnf-speedup.sh: `installonly_limit` was turned from 3 into 33
 - rhel/docker-install.sh, rhel/brave-install.sh: work with both dnf4 and dnf5

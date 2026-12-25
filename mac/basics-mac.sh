@@ -69,10 +69,22 @@ cask rancher "/Applications/Rancher Desktop.app"
 cask hermes-desktop "/Applications/Hermes Agent.app"
 # Standalone Tailscale; it cannot sit alongside the App Store version
 cask tailscale-app "/Applications/Tailscale.app"
+cask signal "/Applications/Signal.app"
 
 echo "
 | Homebrew Casks Complete |
 "
+
+# Default browser. Brave ignores --make-default-browser when it is already
+# running, so ask macOS directly (needs macOS 12 or later)
+if [ -d "/Applications/Brave Browser.app" ]; then
+    echo "Setting Brave as the default browser. If macOS asks, click Use Brave."
+    osascript -l JavaScript \
+        -e 'ObjC.import("AppKit")' \
+        -e 'const app = $.NSURL.fileURLWithPath("/Applications/Brave Browser.app")' \
+        -e '$.NSWorkspace.sharedWorkspace.setDefaultApplicationAtURLToOpenURLsWithSchemeCompletionHandler(app, ObjC.wrap("http"), err => {})' \
+        -e 'delay(1)' || FAILED+=("Brave as default browser")
+fi
 
 # MAS - https://github.com/mas-cli/mas
 # RunCat Neo (needs macOS 26 or later)

@@ -8,11 +8,10 @@ sudo dnf install -y dnf-plugins-core
 sudo dnf install -y cockpit cockpit-selinux
 
 #Enable Services
-sudo systemctl start cockpit cockpit.socket
-sudo systemctl enable cockpit cockpit.socket
+sudo systemctl enable --now cockpit.socket
 
 #Status
-systemctl status cockpit
+systemctl status cockpit.socket --no-pager || true
 
 #Firewall
 sudo firewall-cmd --permanent --add-service=cockpit

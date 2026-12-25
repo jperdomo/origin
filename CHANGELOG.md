@@ -22,6 +22,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - `set -e` to all scripts (exit on error)
 
 ### Changed
+- mac/basics-mac.sh: update the app list, including Rancher Desktop and standalone Tailscale; replace RunCat with RunCat Neo; remove Elgato Stream Deck, Zed and the App Store Tailscale
+- ubuntu/claude-install.sh: install from Anthropic's signed apt repo
+- Replace iperf with iperf3 in the mac, Ubuntu and Debian basics scripts
+- alpine/basics-alpine.sh: replace neofetch, which Alpine dropped, with fastfetch
+- ubuntu/make-vm.sh: new VMs check out the latest pushed commit of the local clone instead of a fixed one; Ubuntu ISOs moved to 26.04.1 and Fido to v1.72
+- g14/setup-g14-ubuntu.sh: build asusctl from its new home on GitHub
 - g14/setup-g14.sh: rewrite the asusctl section for atomic Bazzite (brew casks + `asusd-deploy.sh`, not dnf/COPR); asusd owns the platform profile so tuned/tuned-ppd are masked
 - bazzite/ollama-podman.sh: make idempotent (start the existing container instead of erroring if it already exists)
 - Enable NVIDIA Dynamic Boost (`nvidia-powerd`) via the `dboost` option — fixes the RTX 5070 Ti mobile pinned at 180 MHz under load on the G14
@@ -34,6 +40,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Rename dockge/dockage-deploy.sh → dockge-deploy.sh (typo fix)
 
 ### Fixed
+- Stale installer checksums: `mac/homebrew-setup.sh`, `tailscale/install-tailscale.sh`, `ubuntu/tailscale-install.sh` and the rustup step in `g14/setup-g14-ubuntu.sh` now pin a fixed version with its matching checksum
+- mac/basics-mac.sh: keep going past a failed install and list the failures at the end; mac/auto-brew.sh: write a valid plist and do not stop when no job is loaded yet
+- rhel/avahi-install.sh: no longer renames the machine to `gamma-openbao`
+- rhel/dnf-speedup.sh: `installonly_limit` was turned from 3 into 33
+- rhel/docker-install.sh, rhel/brave-install.sh: work with both dnf4 and dnf5
+- rhel/nvidia-drivers.sh: replace `groupupdate`, which dnf5 removed
+- rhel/cockpit-install.sh: a failed status check no longer stops the firewall step
+- tailscale/tailscale-rocky.sh: use the repo for the running RHEL version instead of always 9, and exit 1 when not root
+- debian/docker-user.sh, debian/sudo-user.sh: no longer stop in a `newgrp` subshell
+- debian/basics-debian.sh: install neofetch or fastfetch, whichever the release has
+- ubuntu/docker-install.sh, ubuntu/vscode-apt.sh: can be re-run when the keyring already exists
+- ubuntu/docker-install.sh, ubuntu/ssh-enable.sh: status output no longer opens a pager
+- ubuntu/lid-ignore.sh: reload logind instead of restarting it, which could crash the desktop session
+- ubuntu/make-vm.sh: run the repo checkout inside the installed Ubuntu system instead of the installer environment
+- nixos/modules/desktop.nix: update package and option names that nixos-unstable renamed or removed
+- G14 scripts: update for the current asusctl commands, cask layout and desktop file name; lighting, daemon deploy and the M4 key also still work with the older cask
 - Fix unicode en-dash in proxmox/nvidia-proxmox-drivers-container-toolkit.sh (command was silently failing)
 - Quote variables in git/git-setup.sh, debian/sudo-user.sh, debian/user-add.sh
 - Quote hostnames in ubuntu/hostname-set.sh, rhel/hostname-set.sh
@@ -44,6 +66,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - debian/flatpak-install.sh: fix "Flatak" typo
 
 ### Removed
+- Remove mac/ai-setup.sh (OrbStack and Ollama no longer wanted)
 - Remove others/ directory (misc scripts, selector)
 - Remove mac/#archive/ directory (contained hardcoded personal info)
 - Remove rclone/ directory (hardcoded personal paths)

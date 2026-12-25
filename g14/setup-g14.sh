@@ -35,6 +35,13 @@ ask() {
     done
 }
 
+# asusctl exits 0 even when the daemon rejects a command, so check its output too
+asusctl_try() {
+    local out
+    out=$(asusctl "$@" 2>&1) || return 1
+    ! grep -qE 'Error:|Version mismatch|Could not' <<<"$out"
+}
+
 section() {
     echo ""
     echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
@@ -99,7 +106,7 @@ if ask "Install asus-linux tools (asusctl + ROG Control Center)?"; then
         "$SCRIPT_DIR/asusd-deploy.sh"
 
         ok "asusctl installed and asusd deployed."
-        info "Run 'asusctl --show-supported' to see available hardware controls."
+        info "Run 'asusctl info --show-supported' to see available hardware controls."
 
         # asusd owns the platform profile on the G14 (auto Performance on AC,
         # Quiet on battery). Mask tuned/tuned-ppd so they don't fight over the
@@ -157,18 +164,12 @@ UDEV
     if ! $LIGHTBAR_FIXED && command -v asusctl &>/dev/null; then
         info "Trying asusctl slash commands..."
 
-        if asusctl slash -b 0 2>/dev/null; then
+        # "slash set" is asusctl 6.3.9 and later, plain "slash" is older versions
+        if asusctl_try slash set --disable || asusctl_try slash --disable; then
             ok "Lightbar disabled via asusctl slash."
             LIGHTBAR_FIXED=true
         else
-            warn "asusctl slash -b 0 failed (expected on 2025 G14)."
-        fi
-
-        if ! $LIGHTBAR_FIXED && asusctl slash --enable false 2>/dev/null; then
-            ok "Lightbar disabled via asusctl slash --enable false."
-            LIGHTBAR_FIXED=true
-        else
-            warn "asusctl slash --enable false also failed."
+            warn "asusctl could not disable the slash LED."
         fi
     fi
 
@@ -399,7 +400,7 @@ uname -r
 # asusctl
 echo -n "asusctl: "
 if command -v asusctl &>/dev/null; then
-    asusctl --version 2>/dev/null || echo "installed"
+    asusctl info 2>/dev/null | grep "Software version" || echo "installed"
 else
     echo "not installed"
 fi

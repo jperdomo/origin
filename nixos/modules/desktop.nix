@@ -1,7 +1,7 @@
 { config, pkgs, lib, ... }:
 
 let
-  tuigreet = "${pkgs.greetd.tuigreet}/bin/tuigreet";
+  tuigreet = "${pkgs.tuigreet}/bin/tuigreet";
 in
 {
   # ── Hyprland ──────────────────────────────────────────────────────
@@ -39,7 +39,7 @@ in
   };
 
   # ── PipeWire audio ────────────────────────────────────────────────
-  hardware.pulseaudio.enable = false;
+  services.pulseaudio.enable = false;
   security.rtkit.enable = true;
 
   services.pipewire = {
@@ -85,11 +85,11 @@ in
     wl-clipboard
     brightnessctl
     polkit_gnome
-    xfce.thunar
+    thunar
     pavucontrol
     networkmanagerapplet
     nwg-look
-    libsForQt5.qt5.qtwayland
+    qt5.qtwayland
     kdePackages.qtwayland
     firefox
   ];
@@ -98,8 +98,8 @@ in
   fonts.packages = with pkgs; [
     noto-fonts
     noto-fonts-cjk-sans
-    noto-fonts-emoji
+    noto-fonts-color-emoji
     font-awesome
-    (nerdfonts.override { fonts = [ "JetBrainsMono" ]; })
+    nerd-fonts.jetbrains-mono
   ];
 }

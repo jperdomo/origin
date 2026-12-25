@@ -25,6 +25,7 @@ Most scripts are standalone and can be executed individually. A few are orchestr
 | `g14/`       | ASUS Zephyrus G14 setup and lighting scripts     |
 | `gh/`        | GitHub CLI utilities                             |
 | `git/`       | Git configuration scripts                        |
+| `landscape/` | Landscape fleet hardening and licensing          |
 | `mac/`       | macOS configuration                              |
 | `nixos/`     | NixOS declarative system configuration (flake)   |
 | `proxmox/`   | Proxmox VE cluster and LXC utilities             |

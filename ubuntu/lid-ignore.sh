@@ -28,7 +28,8 @@ HandleLidSwitch=ignore
 HandleLidSwitchExternalPower=ignore
 HandleLidSwitchDocked=ignore
 EOF
-sudo systemctl restart systemd-logind
+# reload, not restart: restarting logind can crash the running desktop session
+sudo systemctl reload systemd-logind
 
 # 3. Caffeine extension (idle/screensaver inhibition toggle in top bar)
 # Skip if already present (e.g. installed via the Extensions app / extensions.gnome.org).

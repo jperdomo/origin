@@ -3,7 +3,7 @@
 # m4-bind.sh - Bind the G14 "M4" key to open ROG Control Center (KDE Plasma 6).
 #
 # The M4 key emits KEY_PROG1 (keysym XF86Launch1), which KDE names "Launch (1)".
-# We register a global launch shortcut for rog-control-center.desktop in
+# We register a global launch shortcut for ROG Control Center's desktop file in
 # kglobalshortcutsrc, then reload kglobalaccel.
 #
 # Usage:  ./m4-bind.sh            bind M4 -> ROG Control Center
@@ -12,10 +12,16 @@
 
 set -euo pipefail
 
-DESKTOP="rog-control-center.desktop"
+# asusctl 6.3.10 renamed the desktop file; use the old name only if that is installed
+APPDIR="$HOME/.local/share/applications"
+DESKTOP="org.opengamingcollective.rog-control-center.desktop"
+OLD_DESKTOP="rog-control-center.desktop"
+if [[ ! -f "$APPDIR/$DESKTOP" && -f "$APPDIR/$OLD_DESKTOP" ]]; then
+  DESKTOP="$OLD_DESKTOP"
+fi
 FRIENDLY="ROG Control Center"
 KEYNAME="${KEYNAME:-Launch (1)}"      # KDE's name for XF86Launch1 (the M4 key)
-APPFILE="$HOME/.local/share/applications/$DESKTOP"
+APPFILE="$APPDIR/$DESKTOP"
 
 info() { echo ":: $*"; }
 ok()   { echo "✓ $*"; }
@@ -32,9 +38,14 @@ reload_kglobalaccel() {
   fi
 }
 
+unbind() {
+  kwriteconfig6 --file kglobalshortcutsrc --group "$1" --key _launch --delete 2>/dev/null || true
+  kwriteconfig6 --file kglobalshortcutsrc --group "$1" --key _k_friendly_name --delete 2>/dev/null || true
+}
+
 if [[ "${1:-}" == "--remove" ]]; then
-  kwriteconfig6 --file kglobalshortcutsrc --group "$DESKTOP" --key _launch --delete 2>/dev/null || true
-  kwriteconfig6 --file kglobalshortcutsrc --group "$DESKTOP" --key _k_friendly_name --delete 2>/dev/null || true
+  unbind "$DESKTOP"
+  unbind "$OLD_DESKTOP"
   reload_kglobalaccel
   ok "Removed M4 -> $FRIENDLY binding."
   exit 0
@@ -44,6 +55,8 @@ command -v kwriteconfig6 >/dev/null 2>&1 || { warn "kwriteconfig6 not found (KDE
 [[ -f "$APPFILE" ]] || warn "$DESKTOP not found in ~/.local/share/applications (is ROG Control Center installed?)"
 
 info "Binding M4 (\"$KEYNAME\") -> $FRIENDLY"
+# Drop a binding left over from the old desktop file name
+[[ "$DESKTOP" == "$OLD_DESKTOP" ]] || unbind "$OLD_DESKTOP"
 # Format: <shortcut>,<default>,<friendly display name>
 kwriteconfig6 --file kglobalshortcutsrc --group "$DESKTOP" --key _k_friendly_name "$FRIENDLY"
 kwriteconfig6 --file kglobalshortcutsrc --group "$DESKTOP" --key _launch "${KEYNAME},none,${FRIENDLY}"

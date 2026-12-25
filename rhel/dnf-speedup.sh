@@ -10,8 +10,9 @@ if grep "max_parallel_downloads=" /etc/dnf/dnf.conf > /dev/null; then
   echo "Found existing configuration, skipping..."
 else
   # Add max_parallel_downloads option to the [main] section
-  sed -i 's/^installonly_limit=/installonly_limit=3/g' /etc/dnf/dnf.conf
-  sed -i 's/best=False/best=True/g' /etc/dnf/dnf.conf
+  # (double quotes here: this whole block is already inside single quotes)
+  sed -i "s/^installonly_limit=.*/installonly_limit=3/" /etc/dnf/dnf.conf
+  sed -i "s/best=False/best=True/g" /etc/dnf/dnf.conf
   echo "max_parallel_downloads=20" >> /etc/dnf/dnf.conf
 
   # Add fastestmirror option to the [main] section

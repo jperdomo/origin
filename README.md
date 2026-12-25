@@ -35,7 +35,6 @@ Most scripts are standalone and can be executed individually. A few are orchestr
 | `ubuntu/`    | Ubuntu server and desktop setup                  |
 | `wg-rsync/`  | File transfer over containerized WireGuard tunnel|
 | `win/`       | Windows PowerShell setup scripts                 |
-| `zed/`       | Zed editor settings sync                         |
 
 ## Requirements
 

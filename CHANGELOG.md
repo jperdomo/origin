@@ -18,12 +18,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - `wg-rsync/` directory: generic file-transfer harness over containerized WireGuard with SSH bootstrap, multi-path batching, and `.env` configuration
 - NixOS declarative system configuration (flake) with Hyprland desktop
 - `.claude/` to .gitignore for Claude Code local settings
-- Zed editor settings sync with symlink installer
 - MIT LICENSE file
 - .gitignore entries for #archive/, editor files, .vscode/, .idea/, Thumbs.db
 - `set -e` to all scripts (exit on error)
 
 ### Changed
+- rhel/auto-dnf.sh: schedule daily updates with a systemd timer on dnf4 and dnf5, instead of updating once
 - mac/basics-mac.sh: update the app list, including Rancher Desktop and standalone Tailscale; replace RunCat with RunCat Neo; remove Elgato Stream Deck, Zed and the App Store Tailscale
 - ubuntu/claude-install.sh: install from Anthropic's signed apt repo
 - Replace iperf with iperf3 in the mac, Ubuntu and Debian basics scripts
@@ -69,6 +69,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - debian/flatpak-install.sh: fix "Flatak" typo
 
 ### Removed
+- Remove zed/ (the installer linked to a deleted settings file)
+- Remove win/runcat/runcat-install.ps1 (broken)
+- win/win-basics.ps1: remove NVIDIA GeForce Experience and Remote Desktop Manager Free, which are no longer in winget
 - Remove mac/ai-setup.sh (OrbStack and Ollama no longer wanted)
 - Remove others/ directory (misc scripts, selector)
 - Remove mac/#archive/ directory (contained hardcoded personal info)

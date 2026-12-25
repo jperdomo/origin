@@ -9,8 +9,6 @@
 winget install Git.Git
 # Install PowerToys
 winget install Microsoft.PowerToys
-# NVIDIA GeForce Experience
-winget install Nvidia.GeForceExperience
 # Tailscale
 winget install tailscale.tailscale
 # Termius                
@@ -43,7 +41,5 @@ winget install RedHat.VirtViewer
 winget install WinDirStat.WinDirStat
 # CrystalDiskMark
 winget install CrystalDewWorld.CrystalDiskMark
-# Remote Desktop Manager Free
-winget install Devolutions.RemoteDesktopManagerFree
 # NZXT CAM
 winget install NZXT.CAM

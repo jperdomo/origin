@@ -72,6 +72,7 @@ cask tailscale-app "/Applications/Tailscale.app"
 cask signal "/Applications/Signal.app"
 # Offline speech to text
 cask handy "/Applications/Handy.app"
+cask obsidian "/Applications/Obsidian.app"
 
 echo "
 | Homebrew Casks Complete |

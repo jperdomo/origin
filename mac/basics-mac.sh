@@ -106,6 +106,11 @@ echo "
 | App Store Basics Complete |
 "
 
+# Mouse buttons. Last, because it may wait for OpenLogi's permissions
+if [ -d "/Applications/OpenLogi.app" ]; then
+    bash "$(dirname "$0")/openlogi-config.sh" || FAILED+=("OpenLogi mouse settings")
+fi
+
 if [ "${#FAILED[@]}" -gt 0 ]; then
     echo "Failed:" >&2
     printf '  %s\n' "${FAILED[@]}" >&2

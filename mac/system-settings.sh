@@ -26,9 +26,13 @@ if osascript \
 else
     echo "Could not set the Pro profile. In Terminal > Settings > Profiles, select Pro and click Default."
 fi
-# The font comes from basics-mac.sh
-if [ ! -f "$HOME/Library/Fonts/IBMPlexMono-Regular.otf" ]; then
-    echo "Skipped the Terminal font: IBM Plex Mono is not installed. Run mac/basics-mac.sh, then run this again."
+# Terminal font. Homebrew may not be on PATH yet on a new Mac
+PLEX="$HOME/Library/Fonts/IBMPlexMono-Regular.otf"
+if [ ! -f "$PLEX" ]; then
+    PATH="$PATH:/opt/homebrew/bin:/usr/local/bin" brew install --cask font-ibm-plex-mono || true
+fi
+if [ ! -f "$PLEX" ]; then
+    echo "Skipped the Terminal font: IBM Plex Mono did not install. Run mac/homebrew-setup.sh, then run this again."
 elif osascript \
     -e 'tell application "Terminal"' \
     -e 'set font name of settings set "Pro" to "IBMPlexMono"' \

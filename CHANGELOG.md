@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - mac/basics-mac.sh: install Signal, Handy, Obsidian, OpenLogi and the Hermes desktop app, and set Brave as the default browser
 - mac/openlogi-config.sh and mac/openlogi.toml: set the MX Master 4 buttons in OpenLogi; run by mac/basics-mac.sh
 - mac/system-settings.sh: two finger right click on the trackpad, and the Pro profile as the Terminal default
-- mac: install IBM Plex Mono and use it at size 13, with smoothing on, in the Terminal Pro profile
+- mac/system-settings.sh: install IBM Plex Mono and use it at size 13, with smoothing on, in the Terminal Pro profile
 - `bazzite/scripts/no-sleep.sh` (via the `nosleep` option): never suspend or hibernate, so SSH/Cockpit stay reachable. Masks all five sleep targets, which sits under the actual culprit on Bazzite — Steam Game Mode's own idle timer calls suspend over DBus through logind, and `logind`'s `IdleAction` / KDE PowerDevil are both innocent. `--revert` / `--status`; warns on laptops (use `lidserver` instead) and when VMs are running
 - `bazzite/configure-bazzite.sh`: grouped two-phase TUI configurator for a fresh Bazzite install (pick sections, then toggle items per section); idempotent, re-runnable, with a `NO_TUI` numbered fallback. Options: brave, ptyxis, perf, dboost, asus, lighting, m4key, virt, cockpit, ollama, theme, kde-dark, nmtui
 - G14 asusctl setup: `g14/asusd-deploy.sh` (deploy the asusd root daemon on atomic Bazzite, since the brew cask postflight can't sudo), `g14/lighting.sh` + `g14/lighting-service.sh` (slash solid/dimmed + keyboard colour, re-applied at login), `g14/m4-bind.sh` (bind the M4 key / XF86Launch1 to ROG Control Center)

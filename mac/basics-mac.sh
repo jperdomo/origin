@@ -73,8 +73,6 @@ cask signal "/Applications/Signal.app"
 # Offline speech to text
 cask handy "/Applications/Handy.app"
 cask obsidian "/Applications/Obsidian.app"
-# Terminal font, applied by system-settings.sh
-cask font-ibm-plex-mono
 cask openlogi "/Applications/OpenLogi.app"
 
 echo "

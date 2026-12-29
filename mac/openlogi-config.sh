@@ -43,7 +43,7 @@ app_open() {
 MOUSE="$(mouse_ids)"
 if [ -z "$MOUSE" ]; then
     open "$APP"
-    echo "Turn on the MX Master 4 and allow the permissions OpenLogi asks for."
+    echo "Turn on the MX Master 4 and allow Accessibility and Input Monitoring for OpenLogi Agent."
 fi
 while [ -z "$MOUSE" ]; do
     if ! read -r -p "Press Enter to look for the mouse, or type s to skip: " REPLY || [ "$REPLY" = "s" ]; then
@@ -109,9 +109,9 @@ for _ in 1 2 3 4 5 6 7 8 9 10; do
 done
 case "$STATUS" in
     *'"accessibility_granted":true'*) ;;
-    *) echo "Allow OpenLogi in System Settings > Privacy & Security > Accessibility, or the buttons will not work." ;;
+    *) echo "Allow OpenLogi Agent (not OpenLogi) in System Settings > Privacy & Security > Accessibility, or the buttons will not work." ;;
 esac
 case "$STATUS" in
     *'"input_monitoring_granted":true'*) ;;
-    *) echo "Allow OpenLogi in System Settings > Privacy & Security > Input Monitoring." ;;
+    *) echo "Allow OpenLogi Agent (not OpenLogi) in System Settings > Privacy & Security > Input Monitoring." ;;
 esac

@@ -73,6 +73,7 @@ cask signal "/Applications/Signal.app"
 # Offline speech to text
 cask handy "/Applications/Handy.app"
 cask obsidian "/Applications/Obsidian.app"
+cask openlogi "/Applications/OpenLogi.app"
 
 echo "
 | Homebrew Casks Complete |

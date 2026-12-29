@@ -1,0 +1,18 @@
+# MX Master 4 buttons for OpenLogi. Applied by mac/openlogi-config.sh, which
+# replaces @MOUSE@ with the ID of the mouse connected to that Mac.
+# Anything not listed keeps its normal function: middle click, Back, Forward,
+# and the thumb wheel scrolling sideways.
+
+[devices."@MOUSE@".bindings]
+# Small button by Back and Forward: nothing
+GestureButton = "None"
+# Button behind the wheel: switch between ratchet and free spin
+DpiToggle = "ToggleSmartShift"
+
+# Large pad under the thumb: press, or hold and move
+[devices."@MOUSE@".bindings.HapticPanel]
+Click = "MissionControl"
+Up = "MissionControl"
+Down = "AppExpose"
+Left = "PreviousDesktop"
+Right = "NextDesktop"

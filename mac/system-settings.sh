@@ -33,15 +33,41 @@ if [ ! -f "$PLEX" ]; then
 fi
 if [ ! -f "$PLEX" ]; then
     echo "Skipped the Terminal font: IBM Plex Mono did not install. Run mac/homebrew-setup.sh, then run this again."
-elif osascript \
-    -e 'tell application "Terminal"' \
-    -e 'set font name of settings set "Pro" to "IBMPlexMono"' \
-    -e 'set font size of settings set "Pro" to 13' \
-    -e 'set font antialiasing of settings set "Pro" to true' \
-    -e 'end tell' >/dev/null; then
-    echo "Terminal now uses IBM Plex Mono 13."
 else
-    echo "Could not set the Terminal font. In Terminal > Settings > Profiles > Pro, change the font."
+    # macOS does not always notice new font files, so register them and wait
+    swift - <<'SWIFT' || echo "macOS has not picked up IBM Plex Mono yet."
+import AppKit
+import CoreText
+
+let dir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Fonts")
+let files = try FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)
+for file in files where file.lastPathComponent.hasPrefix("IBMPlexMono-") {
+    // Fails harmlessly if the font is already registered
+    _ = CTFontManagerRegisterFontsForURL(file as CFURL, .user, nil)
+}
+for _ in 0..<20 {
+    if NSFont(name: "IBMPlexMono", size: 13) != nil { exit(0) }
+    RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.5))
+}
+exit(1)
+SWIFT
+    # Terminal ignores a font it cannot find without an error, so read it back
+    FONT=""
+    for _ in 1 2 3 4 5; do
+        FONT=$(osascript \
+            -e 'tell application "Terminal"' \
+            -e 'set font name of settings set "Pro" to "IBMPlexMono"' \
+            -e 'set font size of settings set "Pro" to 13' \
+            -e 'set font antialiasing of settings set "Pro" to true' \
+            -e 'delay 1' \
+            -e 'return font name of settings set "Pro"' \
+            -e 'end tell') || FONT=""
+        case "$FONT" in *Plex*) break ;; esac
+    done
+    case "$FONT" in
+        *Plex*) echo "Terminal now uses IBM Plex Mono 13." ;;
+        *) echo "Terminal font NOT changed to IBM Plex Mono. It is using: ${FONT:-unknown}. Log out and back in, then run this again." ;;
+    esac
 fi
 # macOS only allows this write if the terminal app has Full Disk Access
 if ! defaults write com.apple.universalaccess "showWindowTitlebarIcons" -bool "true" 2>/dev/null; then

@@ -26,6 +26,19 @@ if osascript \
 else
     echo "Could not set the Pro profile. In Terminal > Settings > Profiles, select Pro and click Default."
 fi
+# The font comes from basics-mac.sh
+if [ ! -f "$HOME/Library/Fonts/IBMPlexMono-Regular.otf" ]; then
+    echo "Skipped the Terminal font: IBM Plex Mono is not installed. Run mac/basics-mac.sh, then run this again."
+elif osascript \
+    -e 'tell application "Terminal"' \
+    -e 'set font name of settings set "Pro" to "IBMPlexMono"' \
+    -e 'set font size of settings set "Pro" to 13' \
+    -e 'set font antialiasing of settings set "Pro" to true' \
+    -e 'end tell' >/dev/null; then
+    echo "Terminal now uses IBM Plex Mono 13."
+else
+    echo "Could not set the Terminal font. In Terminal > Settings > Profiles > Pro, change the font."
+fi
 # macOS only allows this write if the terminal app has Full Disk Access
 if ! defaults write com.apple.universalaccess "showWindowTitlebarIcons" -bool "true" 2>/dev/null; then
     echo "Skipped window title icons: macOS blocked the change. This is cosmetic and optional."

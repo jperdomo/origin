@@ -34,6 +34,7 @@ fi
 if [ ! -f "$PLEX" ]; then
     echo "Skipped the Terminal font: IBM Plex Mono did not install. Run mac/homebrew-setup.sh, then run this again."
 else
+    echo "Setting the Terminal font. This can take a minute or two."
     # macOS does not always notice new font files, so register them and wait
     swift - <<'SWIFT' || echo "macOS has not picked up IBM Plex Mono yet."
 import AppKit

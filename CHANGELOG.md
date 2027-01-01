@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Added
 - mac/basics-mac.sh: install Signal, Handy, Obsidian, OpenLogi and the Hermes desktop app, and set Brave as the default browser
 - mac/openlogi-config.sh and mac/openlogi.toml: set the MX Master 4 buttons in OpenLogi; run by mac/basics-mac.sh
+- mac/azure-vpn-setup.sh: set up, connect, check and undo an Azure point-to-site VPN with OpenVPN and a client certificate; all values come from a private settings file
 - mac/system-settings.sh: two finger right click on the trackpad, and the Pro profile as the Terminal default
 - mac/system-settings.sh: install IBM Plex Mono and use it at size 13, with smoothing on, in the Terminal Pro profile
 - `bazzite/scripts/no-sleep.sh` (via the `nosleep` option): never suspend or hibernate, so SSH/Cockpit stay reachable. Masks all five sleep targets, which sits under the actual culprit on Bazzite — Steam Game Mode's own idle timer calls suspend over DBus through logind, and `logind`'s `IdleAction` / KDE PowerDevil are both innocent. `--revert` / `--status`; warns on laptops (use `lidserver` instead) and when VMs are running
